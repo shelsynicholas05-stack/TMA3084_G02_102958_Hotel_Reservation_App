@@ -12,8 +12,8 @@ class MainApp extends StatelessWidget {
     return MaterialApp(
       title: 'Hotel Reservation App',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
       ),
       home: const BookingFormPage(),
     );
