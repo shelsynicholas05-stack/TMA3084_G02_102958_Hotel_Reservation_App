@@ -39,15 +39,27 @@ class _RoomListPageState extends State<RoomListPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Check-in ${widget.checkIn}'),
-                  const SizedBox(height: 4),
-                  Text(guestText),
-                ],
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOut,
+              builder: (context, value, child) => Opacity(
+                opacity: value,
+                child: Transform.translate(
+                  offset: Offset(0, 20 * (1 - value)),
+                  child: child,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Check-in ${widget.checkIn}'),
+                    const SizedBox(height: 4),
+                    Text(guestText),
+                  ],
+                ),
               ),
             ),
             ExpansionPanelList(
