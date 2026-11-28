@@ -143,11 +143,16 @@ class _BookingFormPageState extends State<BookingFormPage> {
                             .formatShortDate(checkIn),
                 ),
               ),
-              if (dateError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6, left: 12),
-                  child: Text(dateError, style: errorStyle),
-                ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                alignment: Alignment.topCenter,
+                child: dateError == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 6, left: 12),
+                        child: Text(dateError, style: errorStyle),
+                      ),
+              ),
               const SizedBox(height: 16),
               Text('Guests: ${_guests.round()}'),
               Slider(
@@ -196,11 +201,16 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   });
                 },
               ),
-              if (policyError != null)
-                Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: Text(policyError, style: errorStyle),
-                ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                alignment: Alignment.topCenter,
+                child: policyError == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(left: 12),
+                        child: Text(policyError, style: errorStyle),
+                      ),
+              ),
               const SizedBox(height: 16),
               FilledButton(onPressed: _submit, child: const Text('Reserve')),
             ],
