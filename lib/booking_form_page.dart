@@ -2,12 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'room_list_page.dart';
+import 'hotel.dart';
 import 'room_type.dart';
 import 'validators.dart';
 import 'ai_assistant_page.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({super.key, this.hotelStream});
+
+  final Stream<List<Hotel>>? hotelStream;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -158,6 +161,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
           phoneNumber: phoneNumber,
           checkInDate: checkInDate,
           breakfast: _breakfast,
+          hotelStream: widget.hotelStream,
         ),
       ),
     );

@@ -15,6 +15,7 @@ class RoomListPage extends StatefulWidget {
     required this.phoneNumber,
     required this.checkInDate,
     required this.breakfast,
+    this.hotelStream,
   });
 
   final RoomPreference preferred;
@@ -24,6 +25,7 @@ class RoomListPage extends StatefulWidget {
   final String phoneNumber;
   final DateTime checkInDate;
   final bool breakfast;
+  final Stream<List<Hotel>>? hotelStream;
 
   @override
   State<RoomListPage> createState() => _RoomListPageState();
@@ -44,7 +46,7 @@ class _RoomListPageState extends State<RoomListPage> {
     super.initState();
 
     _rooms = buildRooms(widget.preferred);
-    _hotelStream = HotelService().getHotels();
+    _hotelStream = widget.hotelStream ?? HotelService().getHotels();
   }
 
   String get _roomName {
