@@ -11,7 +11,9 @@ class ChatMessage {
 }
 
 class AiAssistantPage extends StatefulWidget {
-  const AiAssistantPage({super.key});
+  const AiAssistantPage({super.key, this.askQuestion});
+
+  final Future<String> Function(String question)? askQuestion;
 
   @override
   State<AiAssistantPage> createState() => _AiAssistantPageState();
@@ -22,7 +24,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
 
   final ScrollController _scrollController = ScrollController();
 
-  final AiService _aiService = AiService();
+  late final Future<String> Function(String) _askQuestion =
+      widget.askQuestion ?? AiService().askQuestion;
 
   bool _isLoading = false;
 
@@ -93,7 +96,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     String answer;
 
     try {
-      answer = await _aiService.askQuestion(question);
+      answer = await _askQuestion(question);
     } catch (_) {
       answer =
           'Sorry, something went wrong. '
