@@ -7,6 +7,8 @@ import 'room_type.dart';
 import 'validators.dart';
 import 'ai_assistant_page.dart';
 
+import 'package:hotel_reservation_app/map_page.dart' as hotel_map;
+
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({super.key, this.hotelStream});
 
@@ -42,6 +44,13 @@ class _BookingFormPageState extends State<BookingFormPage> {
     Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (_) => const AiAssistantPage()),
+    );
+  }
+
+  void _openHotelMap() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => const hotel_map.MapPage()),
     );
   }
 
@@ -182,6 +191,12 @@ class _BookingFormPageState extends State<BookingFormPage> {
       appBar: AppBar(
         title: const Text('Book a Room'),
         actions: [
+          IconButton(
+            tooltip: 'Hotel Map',
+            onPressed: _isLoggingOut ? null : _openHotelMap,
+            icon: const Icon(Icons.map_outlined),
+          ),
+
           // AI Hotel Assistant button
           IconButton(
             tooltip: 'AI Hotel Assistant',
