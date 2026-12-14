@@ -7,6 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 // TODO: change 'hotel_reservation_app' if your package name in pubspec.yaml differs.
 import 'package:hotel_reservation_app/booking_form_page.dart';
+import 'package:hotel_reservation_app/hotel.dart';
+
+const testHotels = <Hotel>[
+  Hotel(
+    id: 'test_hotel_001',
+    name: 'Test Hotel',
+    address: 'Kota Samarahan, Sarawak',
+    description: 'A hotel used for automated testing.',
+    price: 120.0,
+    rating: 4.5,
+    latitude: 1.4650,
+    longitude: 110.4260,
+    available: true,
+  ),
+];
 
 // ---------------------------------------------------------------------------
 // Adjust these to match the labels / messages in your BookingFormPage.
@@ -14,7 +29,7 @@ import 'package:hotel_reservation_app/booking_form_page.dart';
 const nameLabel = 'Name';
 const phoneLabel = 'Phone';
 const checkInLabel = 'Check-in date';
-const reserveLabel = 'Reserve';
+const reserveLabel = 'Continue';
 const nextScreenTitle = 'Choose Your Room';
 
 // Error messages for the empty form (AC1). Only the AC2/AC3 messages were
@@ -36,7 +51,11 @@ Future<void> openForm(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(const MaterialApp(home: BookingFormPage()));
+  await tester.pumpWidget(
+    MaterialApp(
+      home: BookingFormPage(hotelStream: Stream<List<Hotel>>.value(testHotels)),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -66,8 +85,8 @@ Future<void> acceptPolicy(WidgetTester tester) async {
   await tester.pump();
 }
 
-Future<void> tapReserve(WidgetTester tester) async {
-  final button = find.text('Reserve');
+Future<void> tapContinue(WidgetTester tester) async {
+  final button = find.text('Continue');
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pumpAndSettle();
@@ -78,11 +97,11 @@ Future<void> tapReserve(WidgetTester tester) async {
 // ---------------------------------------------------------------------------
 void main() {
   testWidgets(
-    'AC1: tapping Reserve with every field empty shows errors for name, phone, check-in date, and policy',
+    'AC1: tapping Continue with every field empty shows errors for name, phone, check-in date, and policy',
     (tester) async {
       await openForm(tester);
 
-      await tapReserve(tester);
+      await tapContinue(tester);
 
       expect(find.text('Please enter your name'), findsOneWidget);
       expect(find.text('Please enter your phone number'), findsOneWidget);
@@ -100,7 +119,7 @@ void main() {
       await enterPhone(tester, '012345'); // 6 digits
       await pickCheckInDate(tester);
       await acceptPolicy(tester);
-      await tapReserve(tester);
+      await tapContinue(tester);
 
       expect(find.text(phoneInvalidError), findsOneWidget);
       expect(find.text(nextScreenTitle), findsNothing);
@@ -116,7 +135,7 @@ void main() {
       await enterPhone(tester, '0123456789');
       await pickCheckInDate(tester);
       await acceptPolicy(tester);
-      await tapReserve(tester);
+      await tapContinue(tester);
 
       expect(find.text(nameTooShortError), findsOneWidget);
       expect(find.text(nextScreenTitle), findsNothing);
@@ -132,10 +151,11 @@ void main() {
       await enterPhone(tester, '0123456789');
       await pickCheckInDate(tester);
       await acceptPolicy(tester);
-      await tapReserve(tester);
+      await tapContinue(tester);
 
       expect(find.text(nextScreenTitle), findsOneWidget);
       expect(find.byType(BookingFormPage), findsNothing);
+      expect(find.text('Test Hotel'), findsOneWidget);
     },
   );
 
@@ -146,7 +166,7 @@ void main() {
 
       // Produce the error first.
       await enterName(tester, 'Al');
-      await tapReserve(tester);
+      await tapContinue(tester);
       expect(find.text(nameTooShortError), findsOneWidget);
 
       // Now type a valid name; the error should disappear.
