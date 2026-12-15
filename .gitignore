@@ -61,3 +61,8 @@ app.*.map.json
 
 # Local development scripts
 /run_local.ps1
+
+# Java crash logs and memory dumps
+**/hs_err_pid*.log
+**/replay_pid*.log
+**/*.hprof
