@@ -295,35 +295,40 @@ void main() {
     });
 
     // Test 9
-    testWidgets('Denied location permission does not crash map', (
-      tester,
-    ) async {
-      await openMap(
-        tester,
-        locationProvider: () async {
-          throw const LocationAccessException(
-            'Location permission was denied. '
-            'You can still explore hotels manually.',
-          );
-        },
-      );
+    for (final permanently in [false, true]) {
+      final denial = LocationAccessException.denied(permanently: permanently);
+      testWidgets('Warning persists until retry succeeds (permanent: $permanently)',
+          (tester) async {
+        var attempts = 0;
+        await openMap(
+          tester,
+          locationProvider: () async {
+            if (attempts++ == 0) throw denial;
+            return const LatLng(1.4660, 110.4280);
+          },
+        );
 
-      await tapLocateMe(tester);
+        final warning = find.textContaining('explore hotels manually');
+        final marker = find.byKey(const ValueKey('user-location-marker'));
+        expect(warning, findsNothing);
 
-      expect(
-        find.text(
-          'Location permission was denied. '
-          'You can still explore hotels manually.',
-        ),
-        findsOneWidget,
-      );
+        await tapLocateMe(tester);
+        await tester.pump(const Duration(seconds: 10));
+        await tester.pumpAndSettle();
 
-      expect(find.text('3 hotels'), findsOneWidget);
+        expect(warning, findsOneWidget);
+        expect(find.text(denial.message), findsOneWidget);
+        expect(find.text('3 hotels'), findsOneWidget);
+        expect(marker, findsNothing);
+        expect(find.byKey(const ValueKey('nearest-hotel-card')), findsNothing);
 
-      expect(find.byKey(const ValueKey('user-location-marker')), findsNothing);
+        await tapLocateMe(tester);
 
-      expect(find.byKey(const ValueKey('nearest-hotel-card')), findsNothing);
-    });
+        expect(warning, findsNothing);
+        expect(marker, findsOneWidget);
+        expect(find.byKey(const ValueKey('nearest-hotel-card')), findsOneWidget);
+      });
+    }
 
     // Test 10
     testWidgets('Location failure displays fallback message', (tester) async {
