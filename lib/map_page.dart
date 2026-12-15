@@ -8,7 +8,17 @@ import 'hotel_service.dart';
 class LocationAccessException implements Exception {
   final String message;
 
-  const LocationAccessException(this.message);
+  final bool permissionDenied;
+
+  const LocationAccessException(this.message) : permissionDenied = false;
+
+  const LocationAccessException.denied({bool permanently = false})
+      : permissionDenied = true,
+        message = permanently
+            ? 'Location access is blocked. You can still explore hotels manually. '
+                'To enable location, check your browser or device settings.'
+            : 'Location permission was denied. '
+                'You can still explore hotels manually.';
 }
 
 class MapPage extends StatefulWidget {
@@ -45,6 +55,7 @@ class _MapPageState extends State<MapPage> {
   bool _isLocating = false;
 
   LatLng? _userLocation;
+  String? _permissionWarning;
 
   @override
   void initState() {
@@ -124,17 +135,11 @@ class _MapPageState extends State<MapPage> {
     }
 
     if (permission == LocationPermission.denied) {
-      throw const LocationAccessException(
-        'Location permission was denied. '
-        'You can still explore hotels manually.',
-      );
+      throw const LocationAccessException.denied();
     }
 
     if (permission == LocationPermission.deniedForever) {
-      throw const LocationAccessException(
-        'Location access is blocked. '
-        'Please enable it in your browser or device settings.',
-      );
+      throw const LocationAccessException.denied(permanently: true);
     }
 
     final position = await Geolocator.getCurrentPosition(
@@ -168,6 +173,7 @@ class _MapPageState extends State<MapPage> {
 
       setState(() {
         _userLocation = location;
+        _permissionWarning = null;
       });
 
       if (_mapReady) {
@@ -176,7 +182,14 @@ class _MapPageState extends State<MapPage> {
 
       _showLocationMessage('Your location has been found.');
     } on LocationAccessException catch (error) {
-      _showLocationMessage(error.message);
+      if (!mounted) return;
+      if (error.permissionDenied) {
+        setState(() {
+          _permissionWarning = error.message;
+        });
+      } else {
+        _showLocationMessage(error.message);
+      }
     } catch (_) {
       _showLocationMessage(
         'Unable to obtain your location. '
@@ -899,6 +912,24 @@ class _MapPageState extends State<MapPage> {
                   return Column(
                     children: [
                       _buildHeader(),
+
+                      if (_permissionWarning != null)
+                        Semantics(
+                          liveRegion: true,
+                          child: Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.teal.shade50,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              _permissionWarning!,
+                              style: TextStyle(color: Colors.teal.shade900),
+                            ),
+                          ),
+                        ),
 
                       _buildMap(
                         hotels,
