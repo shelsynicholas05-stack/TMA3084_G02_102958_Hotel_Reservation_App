@@ -58,3 +58,6 @@ app.*.map.json
 **/*.jks
 **/*.keystore
 **/*service-account*.json
+
+# Local development scripts
+/run_local.ps1
